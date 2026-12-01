@@ -579,8 +579,8 @@ segmentsArray = [
 ]
 */
 
-// 400 point set with some multi-intersections
-
+// 400 point set with some multi-intersections and some added parallel segments.  Very difficult set.
+/*
 segmentsArray = [
 [-171, -62, 111, 41], //S0  282,103
 [32, 42, 72, 114], //S1  -40,-72
@@ -986,7 +986,7 @@ segmentsArray = [
 [120, -116, 124, -38],    //S398     42,87
 [-58, -154, 110, 36]   //S399     -180,-177
 ]
-
+*/
 
 //500FailingSegments
 /*
@@ -2217,7 +2217,7 @@ function createSegmentsArray(){
 }
   */
 
-/*
+
 //3200 Vertical lines. 
 //no intersections
 const segmentsArray = createSegmentsArray();
@@ -2235,4 +2235,3 @@ function createSegmentsArray() {
     }
     return segmentsArray;
 }
-*/

@@ -40,6 +40,7 @@ let minY = Infinity; //used to compute progress bar. Value is for the data
 let maxY = -Infinity; //used to compute progress bar. Value is for the data
 let stdIntersections = new Map;
 let maxLen = Number(document.getElementById("maxLen").value);
+let bestTiming = false;
 
 // Global, starts true, button starts green
 var doThis = false;
@@ -170,10 +171,7 @@ function repeatableSetUp(reuseSegments) {
     }
 
     sweepTree = new BST();
-    const startDrawing = performance.now();
     redraw();  //draw the newly initialized data
-    const endDrawing = performance.now();
-    console.log(`Draw Time in repeatableSetUp = ${endDrawing - startDrawing} ms`);
     //debugLog('sweepY = ', sweepY);
 } //END repeatableSetUp
 //=============================================================================
@@ -502,6 +500,14 @@ function createRandomSegments(n, maxLen = 400) {
             i--;
             continue;
         }
+
+        //if parallel, retry
+        /*
+        if (y1 == y2) {
+            i--;
+            continue;
+        } */
+
         segments.push(
             new Segment(i,
                 new Point(cnt, x1, y1),
@@ -1200,18 +1206,26 @@ async function runASAP() {
     processedEvents.clear();
     initialEventCount = events.length;
 
-    //keep running until consistency
-    for (let i = 0; i < 100; i++) {
-        groupInstanceTime = await runASAPChunk(3, keep = true); //1st arg is number of repeats
-        avgTime.push(groupInstanceTime);
-        if (i >= 3 && areWithin1Percent(avgTime[i - 1], avgTime[i])) {
-            console.log(`repeats = ${i}`)
-            break;
+    if (bestTiming == true) { //try to get more precise runtimes
+        //keep running until consistency
+        for (let i = 0; i < 100; i++) {
+            groupInstanceTime = await runASAPChunk(3, keep = true); //1st arg is number of repeats
+            avgTime.push(groupInstanceTime);
+            if (i >= 3 && areWithin1Percent(avgTime[i - 1], avgTime[i])) {
+                console.log(`repeats = ${i}`)
+                break;
+            }
         }
-    }
-    console.log(`last two times: ${avgTime[avgTime.length - 2]}, ${avgTime[avgTime.length - 1]}`);
+        console.log(`last two times: ${avgTime[avgTime.length - 2]}, ${avgTime[avgTime.length - 1]}`);
 
-    return (avgTime[avgTime.length - 1]);
+        return (avgTime[avgTime.length - 1]);
+    }
+    else { //just get the answer ASAP
+        let beginTime = performance.now();
+        await runASAPChunk(1,true);
+        let endTime = performance.now();
+        return (endTime - beginTime);
+    }
 
     function areWithin1Percent(a, b) {
         // Avoid division by zero
@@ -1226,7 +1240,7 @@ async function runASAPChunk(repeats, keep) {
     let sum = 0;
 
     for (let i = 0; i < repeats; i++) {
-        resetVariables(true);
+        if(bestTiming == true)resetVariables(true); //when false it is just 1 time thru,so reset already done.
         batchSize = 1000000;
         let count = 0;
         let nextEvent;
