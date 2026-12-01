@@ -1222,7 +1222,7 @@ async function runASAP() {
     }
     else { //just get the answer ASAP
         let beginTime = performance.now();
-        await runASAPChunk(1,true);
+        await runASAPChunk(1, true);
         let endTime = performance.now();
         return (endTime - beginTime);
     }
@@ -1240,7 +1240,7 @@ async function runASAPChunk(repeats, keep) {
     let sum = 0;
 
     for (let i = 0; i < repeats; i++) {
-        if(bestTiming == true)resetVariables(true); //when false it is just 1 time thru,so reset already done.
+        if (bestTiming == true) resetVariables(true); //when false it is just 1 time thru,so reset already done.
         batchSize = 1000000;
         let count = 0;
         let nextEvent;
@@ -1256,9 +1256,20 @@ async function runASAPChunk(repeats, keep) {
         sweepTree = new BST();
 
         const beginTime = performance.now();
-        while (count < batchSize && (nextEvent = events.find(e => !processedEvents.has(e)))) {
-            processedEvents.add(nextEvent);
+        // while (count < batchSize && (nextEvent = events.find(e => !processedEvents.has(e)))) {
+        //     processedEvents.add(nextEvent);
+        //     processEvent(nextEvent, false);
+        //     count++;
+        // }
+        let eventIndex = 0;
+
+        while (count < batchSize && eventIndex < events.length) {
+
+            let nextEvent = events[eventIndex];
+
             processEvent(nextEvent, false);
+
+            eventIndex++;
             count++;
         }
         sum += performance.now() - beginTime;
